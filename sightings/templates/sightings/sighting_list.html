@@ -1,0 +1,57 @@
+{% extends 'sightings/base.html' %}
+
+{% block content %}
+    <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+        <span>Spotter: <strong>{{ request.user.username }}</strong></span>
+        <form action="{% url 'logout' %}" method="POST" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" style="background: #6b7280; padding: 0.4rem 0.9rem;">Log Out</button>
+        </form>
+    </header>
+
+    <h2>Log a Wildlife Sighting</h2>
+    
+
+    <!-- enctype="multipart/form-data" is mandatory for ImageField uploads! -->
+    <form method="POST" enctype="multipart/form-data" style="background: #f9fafb; padding: 1rem; border-radius: 8px; border: 1px solid #e5e7eb;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Sighting</button>
+    </form>
+
+    <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #e5e7eb;">
+
+    <h3>Recent Sightings</h3>
+    {% for sighting in page_obj %}
+        <div class="sighting-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h4 style="margin: 0;">{{ sighting.species_name }} — <span style="font-weight: normal; color: #4b5563;">{{ sighting.location }}</span></h4>
+                <a href="{% url 'delete_sighting' sighting.pk %}" style="color: #dc2626;">Delete</a>
+            </div>
+
+            {% if sighting.photo %}
+                <img src="{{ sighting.photo.url }}" alt="{{ sighting.species_name }}" class="sighting-img">
+            {% endif %}
+
+            {% if sighting.notes %}
+                <p style="margin: 0.5rem 0; color: #374151;">{{ sighting.notes }}</p>
+            {% endif %}
+            <small style="color: #6b7280;">Spotted: {{ sighting.spotted_at|date:"M d, Y H:i" }}</small>
+        </div>
+    {% empty %}
+        <p style="color: #6b7280;">No sightings logged yet. Add your first one above!</p>
+    {% endfor %}
+
+    <!-- Pagination Controls -->
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">&larr; Previous</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next &rarr;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

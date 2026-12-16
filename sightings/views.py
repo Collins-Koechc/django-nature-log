@@ -10,8 +10,10 @@ from .forms import SightingForm
 # Create your views here.
 @login_required
 def sighting_list(request):
-    all_sightings = Sighting.objects.filter(user=request.user)
+    all_sightings = Sighting.objects.filter(user=request.user).order_by('-spotted_at')
+
     paginator = Paginator(all_sightings, 4)
+    page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
     if request.method == 'POST':
@@ -23,7 +25,7 @@ def sighting_list(request):
          return redirect('sighting_list')
     else:
         form = SightingForm()
-    return render(request, 'sighting/sigting_list.html', {'page_obj': page_obj, 'form': form})
+    return render(request, 'sightings/sighting_list.html', {'page_obj': page_obj, 'form': form})
 
 
 @login_required
@@ -40,6 +42,6 @@ def signup_view(request):
         login(request, user)
         return redirect('sighting_list')
  else:
-    form = UserCreation()
+    form = UserCreationForm()
  return render(request, 'sightings/signup.html', {'form': form})            
 
